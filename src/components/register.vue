@@ -11,7 +11,7 @@ const password = ref("");
 const error = ref("");
 const loading = ref(false);
 
-const register = async () => {
+const handleRegister = async () => {
   error.value = "";
 
   if (!name.value || !email.value || !password.value) {
@@ -28,10 +28,15 @@ const register = async () => {
       password: password.value
     });
 
+    // store auth data properly
     localStorage.setItem("token", res.data.token);
-    router.push("/");
-  } catch {
-    error.value = "Could not create account";
+    localStorage.setItem("user", JSON.stringify(res.data.user));
+
+    router.push("/sessions");
+
+  } catch (err) {
+    error.value =
+      err?.response?.data?.message || "Could not create account";
   } finally {
     loading.value = false;
   }
@@ -52,7 +57,7 @@ const goLogin = () => router.push("/login");
       <input v-model="email" type="email" placeholder="Email" />
       <input v-model="password" type="password" placeholder="Password" />
 
-      <button @click="register" :disabled="loading">
+      <button @click="handleRegister" :disabled="loading">
         {{ loading ? "Creating..." : "Sign Up" }}
       </button>
 

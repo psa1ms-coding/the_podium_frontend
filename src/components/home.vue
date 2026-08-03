@@ -9,7 +9,7 @@
     <div class="navbar">
 
       <div class="nav-left" @click="goHome">
-        <v-icon size="24">mdi-account-tie</v-icon>
+        <v-icon size="40">mdi-account-tie</v-icon>
         <span class="logo">THE PODIUM</span>
       </div>
 
@@ -79,16 +79,67 @@
 </template>
 
 <script setup>
+import Pusher from "pusher-js";
+import { onMounted } from "vue";
 import { useRouter } from "vue-router";
+import api from "@/services/api";
+import echo from "@/services/echo";
 
 const router = useRouter();
 
-const goHome = () => router.push("/");
-const goDebate = () => router.push("/session/debate");
-const goInterview = () => router.push("/session/interview");
+onMounted(async () => {
+  try {
+    const res = await api.get("/user");
+    console.log("User:", res.data);
+  } catch (err) {
+    console.log("Not logged in");
+  }
+});
+
+const createSession = async (type) => {
+  try {
+    
+    await api.get("/sanctum/csrf-cookie");
+const createSession = async (type) => {
+  try {
+    await api.get("/sanctum/csrf-cookie");
+
+
+    const res = await api.post("/api/sessions", {
+      type: type,
+      title: type === "debate" ? "Debate Session" : "Interview Session",
+    });
+
+    router.push(`/sessions/${res.data.id}`);
+
+  } catch (err) {
+    console.error("Session creation failed:", err);
+  }
+};
+    const res = await api.post("/api/sessions", {
+      type: type,
+      title: type === "debate"
+        ? "Debate Session"
+        : "Interview Session",
+    });
+
+    console.log("Session created:", res.data);
+
+  } catch (err) {
+    console.error("Session creation failed:", err);
+  }
+};
+  
+// buttons
+const goDebate = () => createSession("debate");
+const goInterview = () => createSession("interview");
+
 const goLogin = () => router.push("/login");
 const goSignup = () => router.push("/register");
 const goProfile = () => router.push("/profile");
+const goHome = () => router.push("/");
+
+
 </script>
 
 <style scoped>
@@ -229,7 +280,7 @@ const goProfile = () => router.push("/profile");
   border: 1px solid rgba(16,185,129,0.4);
 }
 
-/* HOW IT WORKS */
+ /* HOW IT WORKS */
 .section {
   text-align: center;
   margin-top: 60px;

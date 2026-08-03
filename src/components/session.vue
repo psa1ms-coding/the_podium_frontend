@@ -1,35 +1,53 @@
 <template>
-  <div class="session">
+  <div class="p-8 max-w-5xl mx-auto">
 
-    <!-- NAVBAR -->
-    <div class="navbar">
-      <span class="logo" @click="goHome">THE PODIUM</span>
-      <span class="mode">{{ mode.toUpperCase() }} MODE</span>
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">Sessions</h1>
+
+      <router-link
+        to="/sessions/create"
+        class="bg-black text-white px-4 py-2 rounded"
+      >
+        + Create Session
+      </router-link>
     </div>
 
-    <!-- CHAT AREA -->
-    <div class="chat-box" ref="chatBox">
+    <div v-if="!sessions || sessions.length === 0"> 
+      No sessions available yet.
+    </div>
+
+    <div class="grid gap-4">
 
       <div
-        v-for="(msg, index) in messages"
-        :key="index"
-        :class="['message', msg.sender]"
+        v-for="s in sessions"
+        :key="s.id"
+        class="border rounded-lg p-4 hover:shadow-md transition"
       >
-        {{ msg.text }}
+
+        <div class="flex justify-between">
+          <h2 class="text-xl font-semibold">
+            {{ s.title }}
+          </h2>
+
+          <span
+            class="text-xs px-2 py-1 bg-gray-100 rounded"
+          >
+            {{ s.type }}
+          </span>
+        </div>
+
+        <p class="text-sm text-gray-500 mt-1">
+          Code: <b>{{ s.code }}</b>
+        </p>
+
+        <router-link
+          :to="`/sessions/${s.id}`"
+          class="inline-block mt-3 text-blue-600"
+        >
+          Enter Session →
+        </router-link>
+
       </div>
-
-    </div>
-
-    <!-- INPUT -->
-    <div class="input-area">
-
-      <input
-        v-model="input"
-        placeholder="Type your response..."
-        @keyup.enter="sendMessage"
-      />
-
-      <button @click="sendMessage">Send</button>
 
     </div>
 
@@ -37,75 +55,22 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, onMounted } from "vue";
+import api from "../services/api";
 
-const route = useRoute();
-const router = useRouter();
+const sessions = ref([]);
 
-const mode = route.params.id; // debate or interview
-
-const messages = ref([]);
-const input = ref("");
-const chatBox = ref(null);
-
-// initial message
-onMounted(() => {
-  if (mode === "debate") {
-    messages.value.push({
-      sender: "ai",
-      text: "Welcome to debate mode. State your argument."
-    });
-  } else {
-    messages.value.push({
-      sender: "ai",
-      text: "Welcome to interview mode. Tell me about yourself."
-    });
-  }
-});
-
-// send message
-const sendMessage = async () => {
-  if (!input.value.trim()) return;
-
-  // user message
-  messages.value.push({
-    sender: "user",
-    text: input.value
-  });
-
-  const userText = input.value;
-  input.value = "";
-
-  await scrollToBottom();
-
-  // fake AI response (you'll replace with backend later)
-  setTimeout(async () => {
-    messages.value.push({
-      sender: "ai",
-      text: generateResponse(userText)
-    });
-
-    await scrollToBottom();
-  }, 600);
-};
-
-// fake logic (temporary)
-const generateResponse = (text) => {
-  if (mode === "debate") {
-    return "Interesting point. Can you support that with stronger reasoning?";
-  } else {
-    return "That's good. Can you elaborate more on your experience?";
+const fetchSessions = async () => {
+  try {
+    const res = await api.get("/sessions");
+    sessions.value = res.data;
+  } catch (err) {
+    console.error(err);
+    sessions.value = [];
   }
 };
 
-// scroll
-const scrollToBottom = async () => {
-  await nextTick();
-  chatBox.value.scrollTop = chatBox.value.scrollHeight;
-};
-
-const goHome = () => router.push("/");
+onMounted(fetchSessions);
 </script>
 
 <style scoped>

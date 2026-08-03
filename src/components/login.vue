@@ -1,41 +1,27 @@
 <script setup>
 import { ref } from "vue";
-import { useRouter } from "vue-router";
 import api from "../services/api";
-
-const router = useRouter();
 
 const email = ref("");
 const password = ref("");
 const error = ref("");
-const loading = ref(false);
 
-const login = async () => {
+const handleLogin = async () => {
   error.value = "";
-
-  if (!email.value || !password.value) {
-    error.value = "Please fill all fields";
-    return;
-  }
-
-  loading.value = true;
 
   try {
     const res = await api.post("/login", {
       email: email.value,
-      password: password.value
+      password: password.value,
     });
 
     localStorage.setItem("token", res.data.token);
-    router.push("/");
-  } catch {
-    error.value = "Invalid login details";
-  } finally {
-    loading.value = false;
+
+    alert("Login successful!");
+  } catch (err) {
+    error.value = "Invalid credentials";
   }
 };
-
-const goRegister = () => router.push("/register");
 </script>
 
 <template>
@@ -49,7 +35,7 @@ const goRegister = () => router.push("/register");
       <input v-model="email" type="email" placeholder="Email" />
       <input v-model="password" type="password" placeholder="Password" />
 
-      <button @click="login" :disabled="loading">
+      <button @click="handleLogin" :disabled="loading">
         {{ loading ? "Logging in..." : "Login" }}
       </button>
 
